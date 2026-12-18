@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5a4a">
+<meta name="description" content="Agenda de traslados de la DIMAO: las unidades de la Municipalidad de Pozo Almonte ven qué vehículo está libre y piden su traslado.">
+<link rel="icon" type="image/png" href="../icono-192.png">
+<title>DIMAO · Agenda de Traslados</title>
+<style>
+:root{
+  --bg:#f2f5f3;--panel:#fff;--ink:#16201c;--muted:#56635e;--line:#d8e1dc;--line2:#edf1ef;
+  --brand:#0f5a4a;--brand2:#0b4a3d;--brand-soft:#e2f1ec;--ok:#16805f;
+  --rojo:#b42318;--rojo-soft:#fdecea;--ambar:#8a5200;--ambar-soft:#fdf2d9;--r:12px
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.top{background:var(--brand);color:#fff;padding:14px 16px 0;padding-top:calc(14px + env(safe-area-inset-top))}
+.marca{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto}
+.marca .ico{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.marca .ico svg{width:24px;height:24px}
+.marca b{display:block;font-size:19px;line-height:1.2}
+.marca small{display:block;font-size:12.5px;opacity:.85}
+.tabs{display:flex;gap:2px;max-width:1120px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{color:#dcefe8;font-weight:650;padding:11px 15px;border-radius:10px 10px 0 0;text-decoration:none;white-space:nowrap}
+.tabs a.act{background:var(--bg);color:var(--brand)}
+.tabs a .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#f3cf8a;color:#5c3800;font-size:12px;text-align:center}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+.tit{font-size:21px;margin-bottom:4px}
+.muted{color:var(--muted)}
+.sm{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:18px}
+.vacio{padding:34px 18px;text-align:center;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:650;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:#b9c8c1}
+.btn.prim{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.prim:hover{background:var(--brand2)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.peq{min-height:34px;padding:5px 11px;font-size:13.5px}
+.btn.rojo{color:var(--rojo);border-color:#efc4bd}
+.btn.rojo.seguro{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.ico-b{min-width:42px;padding:0 10px}
+.barra-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.barra-h .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:9px 15px;font-weight:650;cursor:pointer;color:var(--muted)}
+.seg button.act{background:var(--brand-soft);color:var(--brand)}
+.barra-h input,.barra-h select{min-height:42px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.err{background:var(--rojo-soft);color:#8a1c12;border:1px solid #f3c4bd;border-radius:10px;padding:11px 14px;margin:0 0 14px;font-weight:550}
+.ok-box{background:var(--brand-soft);border:1px solid #bfe0d6;border-radius:10px;padding:12px 14px}
+/* agenda */
+.ag-cab{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.ag-cab h2{font-size:17px;flex:1;min-width:220px}
+.leyenda{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.leyenda i{display:inline-block;width:16px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.leyenda .l-ok{background:var(--ok)}
+.leyenda .l-pe{background:repeating-linear-gradient(135deg,#f3cf8a 0 3px,#f9e3b5 3px 6px)}
+.leyenda .l-fs{background:repeating-linear-gradient(135deg,#cfd6d2 0 3px,#eceff0 3px 6px)}
+.leyenda .l-li{background:#fff}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{position:relative}
+.fila{display:flex;border-bottom:1px solid var(--line2);min-height:54px}
+.fila:last-child{border-bottom:0}
+.lab{position:sticky;left:0;z-index:3;background:#fff;width:var(--lw);flex:none;padding:8px 10px;border-right:1px solid var(--line)}
+.lab b{display:block;font-size:14.5px}
+.lab small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.lab small.fs{color:var(--ambar);font-weight:600}
+.pista{position:relative;flex:none;cursor:pointer;background-image:linear-gradient(to right,var(--line2) 1px,transparent 1px)}
+.pista:hover{background-color:#f7fbf9}
+.cabh{min-height:0;background:#fafcfb}
+.cabh .lab{background:#fafcfb;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:flex-end}
+.cabh .pista{display:flex;cursor:default;background:none}
+.cabh .pista:hover{background:none}
+.celda{flex:none;font-size:12px;color:var(--muted);padding:8px 5px;border-left:1px solid var(--line2);white-space:nowrap;overflow:hidden}
+.celda.hoy{color:var(--brand);font-weight:700}
+.bar{position:absolute;top:8px;bottom:8px;border-radius:7px;font-size:12px;font-weight:650;padding:4px 7px;overflow:hidden;overflow:clip;white-space:nowrap;cursor:not-allowed;line-height:1.25}
+/* el texto queda a la vista aunque la barra empiece antes de lo que se ve */
+.bar .tx{position:sticky;left:calc(var(--lw) + 6px);display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.bar small{display:block;font-weight:500;font-size:11px;opacity:.9}
+.bar.ok{background:var(--ok);color:#fff}
+.bar.pe{background:repeating-linear-gradient(135deg,#f3cf8a 0 6px,#f9e3b5 6px 12px);color:#5c3800;box-shadow:inset 0 0 0 1px #d9a648}
+.fuera{position:absolute;top:7px;bottom:7px;left:0;right:0;background:repeating-linear-gradient(135deg,#d3d9d6 0 6px,#eceff0 6px 12px);border-radius:7px;color:#47524d;font-size:12.5px;font-weight:600;padding:9px 10px;cursor:not-allowed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ahora{position:absolute;top:0;bottom:0;width:2px;background:#d64535;z-index:2;pointer-events:none}
+.resumen{display:flex;gap:6px 18px;flex-wrap:wrap;margin:12px 2px 0;color:var(--muted);font-size:14px}
+.resumen b{color:var(--ink)}
+/* formulario */
+.sec{padding:18px 20px;border-bottom:1px solid var(--line2)}
+.sec:last-child{border-bottom:0}
+.sec h2{font-size:16.5px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.g-pas{display:grid;grid-template-columns:130px 1fr;gap:12px 16px;margin-top:12px}
+.campo label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}
+.campo label i{color:var(--rojo);font-style:normal}
+.in{display:block;width:100%;min-height:44px;padding:9px 11px;border:1px solid #c7d3cd;border-radius:9px;background:#fff}
+.in:focus{outline:3px solid #b5ddd0;border-color:var(--brand)}
+input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;line-height:1.2}
+.ayuda{font-size:12.5px;color:var(--muted);margin-top:4px}
+.vehs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.veh{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:11px;padding:12px;cursor:pointer;background:#fff}
+.veh input{margin-top:3px;width:18px;height:18px;accent-color:var(--brand);flex:none}
+.veh b{display:block}
+.veh small{display:block;color:var(--muted);font-size:12.5px}
+.veh .est{font-weight:650;font-size:12.5px;margin-top:3px}
+.veh.libre .est{color:var(--ok)}
+.veh.no{cursor:not-allowed;background:#f6f8f7;opacity:.75}
+.veh.no .est{color:var(--rojo)}
+.veh:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px #b5ddd0}
+.pie{padding:16px 20px;background:#fafcfb;border-top:1px solid var(--line2);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:0 0 var(--r) var(--r)}
+/* mis solicitudes */
+.buscar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.buscar .in{flex:1;min-width:220px;max-width:420px}
+.sols{display:grid;gap:10px}
+.sol{padding:14px 16px}
+.sol .cab{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.sol .cab b{font-size:15.5px}
+.sol p{margin-top:4px}
+.sol small{display:block;color:var(--muted);margin-top:3px}
+.sol .msj{margin-top:8px;background:#f6f8f7;border-radius:8px;padding:8px 10px;font-size:14px}
+.sol .acc{margin-top:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12.5px;font-weight:650;white-space:nowrap}
+.b-pe{background:var(--ambar-soft);color:var(--ambar)}
+.b-ok{background:#dff3ea;color:#11684d}
+.b-no{background:var(--rojo-soft);color:var(--rojo)}
+.b-gr{background:#eceff0;color:#56635e}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16201c;color:#fff;padding:11px 18px;border-radius:10px;font-weight:550;max-width:min(92vw,520px);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.mal{background:var(--rojo)}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px}
+@media (max-width:640px){
+  .g2{grid-template-columns:1fr}
+  .g-pas{grid-template-columns:1fr}
+  .sec{padding:16px}
+  .barra-h .prim{width:100%}
+  .marca b{font-size:17px}
+  .tabs a{padding:10px 8px;font-size:13.5px}
+  .tabs .lg{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h10A1.5 1.5 0 0 1 16 7.5V16H3z"/><path d="M16 10h2.6a1.5 1.5 0 0 1 1.2.6L21 12.2V16h-5"/><circle cx="7" cy="17" r="1.8"/><circle cx="17.5" cy="17" r="1.8"/></svg></div>
+    <div><b>DIMAO · Agenda de Traslados</b><small>Reserva de vehículos municipales · Municipalidad de Pozo Almonte</small></div>
+  </div>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#disponibilidad" data-t="disponibilidad">Disponibilidad</a>
+    <a href="#solicitar" data-t="solicitar">Solicitar<span class="lg"> traslado</span></a>
+    <a href="#mis" data-t="mis">Mis solicitudes</a>
+  </nav>
+</header>
+<main id="app"><div class="card vacio">Cargando agenda…</div></main>
+<footer>Las solicitudes quedan pendientes hasta que la DIMAO las aprueba y asigna conductor. Recibirás la respuesta por correo.</footer>
+<script>
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbxGMocRvaiQOU_wEqnXR89gTXNud1E44gkILAx7pTe6pKTjUGV5TOXQYyOhwMb1doCD/exec';
+const $=(q,el=document)=>el.querySelector(q);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return iso(d);};
+const diffDays=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const lunes=s=>{const d=parseD(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d);};
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'],DIAS_L=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fmt=s=>s?s.slice(8,10)+'-'+s.slice(5,7)+'-'+s.slice(0,4):'';
+const fCorta=s=>{const d=parseD(s);return `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`;};
+const fLarga=s=>{const d=parseD(s);return `${DIAS_L[d.getDay()]} ${d.getDate()} de ${MESES_L[d.getMonth()]} de ${d.getFullYear()}`;};
+const capital=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const plural=(n,a,b)=>n===1?a:b;
+const HOY=()=>iso(new Date());
+const ahoraTs=()=>{const d=new Date();return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());};
+const correoOk=c=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c||'').trim());
+const leerLS=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const guardarLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+
+// Usos de un agendamiento entre d0 (incluida) y d1 (excluida); los que se repiten dan uno por día (igual que en Gestión DIMAO)
+const esRep=a=>!!a.repetir&&a.repetir!=='No se repite';
+const diasRep=a=>a.repetir==='Días elegidos'?String(a.dias||'').split(',').filter(x=>x!=='').map(Number):a.repetir==='De lunes a viernes'?[1,2,3,4,5]:a.repetir==='Todos los días'?[0,1,2,3,4,5,6]:[];
+function usosAg(a,d0,d1){
+  if(!esRep(a)){const i=a.inicio+'T'+(a.horaInicio||'00:00'),f=(a.fin||a.inicio)+'T'+(a.horaFin||'23:59');return i<d1+'T00:00'&&f>d0+'T00:00'?[{f:a.inicio,ini:i,fin:f}]:[];}
+  const out=[],dias=diasRep(a),hi=a.horaInicio||'00:00',hf=a.horaFin||'23:59';
+  const desde=d0<a.inicio?a.inicio:d0,hasta=a.hasta&&addDays(a.hasta,1)<d1?addDays(a.hasta,1):d1;
+  if(desde>=hasta||!dias.length)return out;
+  const dt=parseD(desde);
+  for(let k=0;k<1200;k++){const f=iso(dt);if(f>=hasta)break;if(dias.includes(dt.getDay()))out.push({f,ini:f+'T'+hi,fin:f+'T'+hf});dt.setDate(dt.getDate()+1);}
+  return out;
+}
+
+let DATA=null,ERROR='',FORM=null,ENVIADO=null,MIS={correo:null,lista:null,buscando:false,error:''};
+const U={modo:'dia',fecha:HOY(),tipo:''};
+
+async function api(accion,datos={}){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion,...datos}),signal:ctl.signal});
+    return await r.json();
+  }catch(e){return {error:'No hubo conexión con el servidor. Revisa tu internet e intenta de nuevo.'};}
+  finally{clearTimeout(t);}
+}
+async function cargar(){
+  const r=await api('traslados');
+  if(r.error){ERROR=r.error;return false;}
+  DATA=r;ERROR='';return true;
+}
+let _tt;
+function toast(msg,mal){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);}
+  t.textContent=msg;t.className=mal?'mal':'';t.hidden=false;clearTimeout(_tt);_tt=setTimeout(()=>{t.hidden=true;},mal?6000:3500);
+}
+const vista=()=>{const h=location.hash.slice(1);return ['solicitar','mis'].includes(h)?h:'disponibilidad';};
+function render(){
+  const v=vista(),c=$('#app');
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('act',a.dataset.t===v));
+  if(v==='solicitar')vistaSolicitar(c);
+  else if(v==='mis')vistaMis(c);
+  else vistaDisp(c);
+}
+
+/* ================= Disponibilidad ================= */
+function vistaDisp(c){
+  if(!DATA){c.innerHTML=ERROR?`<div class="err">${esc(ERROR)}</div><button class="btn" data-reintentar>Intentar de nuevo</button>`:'<div class="card vacio">Cargando agenda…</div>';return;}
+  const hoy=HOY(),ts=ahoraTs(),sem=U.modo==='semana';
+  const d0=sem?lunes(U.fecha):U.fecha,d1=addDays(d0,sem?7:1),tot=(sem?7:1)*1440,ini0=d0+'T00:00',fin0=d1+'T00:00';
+  const tipos=[...new Set(DATA.vehiculos.map(v=>v.tipo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const V=DATA.vehiculos.filter(v=>!U.tipo||v.tipo===U.tipo);
+  const usosDe=vid=>DATA.usos.filter(a=>a.v===vid).flatMap(a=>usosAg(a,d0,d1).map(u=>({...u,a})));
+  const titulo=sem?`Semana del ${fCorta(d0)} al ${fCorta(addDays(d0,6))}`:capital(fLarga(U.fecha))+(U.fecha===hoy?' (hoy)':'');
+  const barra=`<div class="barra-h">
+      <div class="seg"><button data-modo="dia" class="${sem?'':'act'}">Día</button><button data-modo="semana" class="${sem?'act':''}">Semana</button></div>
+      <button class="btn ico-b" data-mover="-1" aria-label="Anterior">‹</button><button class="btn" data-hoy>Hoy</button><button class="btn ico-b" data-mover="1" aria-label="Siguiente">›</button>
+      <input type="date" value="${esc(U.fecha)}" data-fecha aria-label="Fecha">
+      ${tipos.length>1?`<select data-tipo aria-label="Tipo de vehículo"><option value="">Todos los tipos</option>${tipos.map(x=>`<option${x===U.tipo?' selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
+      <span class="sp"></span><a class="btn prim" href="#solicitar" data-nuevo>+ Solicitar traslado</a>
+    </div>`;
+  if(!DATA.vehiculos.length){c.innerHTML=barra+'<div class="card vacio">Por ahora no hay vehículos disponibles para pedir. Consulta a la DIMAO.</div>';return;}
+  const vieja=$('.scroll',c),clave=d0+U.modo,sl=vieja&&c.dataset.clave===clave?vieja.scrollLeft:null;
+  const cw=Math.min((c.clientWidth||932)-32,1088)-2,LW=cw<600?104:170;
+  const celda=sem?Math.max(92,Math.floor((cw-LW-2)/7)):Math.max(44,Math.floor((cw-LW-2)/15));
+  const ppm=sem?celda/1440:celda/60,W=Math.round(tot*ppm);
+  const minDe=t=>diffDays(d0,t.slice(0,10))*1440+(+t.slice(11,13))*60+(+t.slice(14,16));
+  let cab='';
+  if(sem)for(let i=0;i<7;i++){const f=addDays(d0,i);cab+=`<div class="celda${f===hoy?' hoy':''}" style="width:${celda}px">${capital(DIAS[parseD(f).getDay()])} ${parseD(f).getDate()}/${parseD(f).getMonth()+1}</div>`;}
+  else for(let h=0;h<24;h++)cab+=`<div class="celda" style="width:${celda}px">${pad(h)}:00</div>`;
+  let libresDia=0,aprob=0,pend=0;
+  const filas=V.map(v=>{
+    const U2=usosDe(v.id),op=v.estado==='Operativo';
+    if(op&&!U2.length)libresDia++;
+    U2.forEach(u=>u.a.pendiente?pend++:aprob++);
+    const bars=op?U2.map(u=>{
+      const x0=Math.max(0,minDe(u.ini<ini0?ini0:u.ini)),x1=Math.min(tot,minDe(u.fin>fin0?fin0:u.fin));if(x1<=x0)return '';
+      const L=Math.round(x0*ppm),w=Math.max(6,Math.round((x1-x0)*ppm));
+      const que=u.a.pendiente?'Pendiente':'Ocupado',quien=u.a.unidad?u.a.unidad:u.a.pendiente?'':'DIMAO';
+      const hh=u.ini.slice(0,10)===u.fin.slice(0,10)?`${u.ini.slice(11)}–${u.fin.slice(11)}`:`${fCorta(u.ini.slice(0,10))} ${u.ini.slice(11)} al ${fCorta(u.fin.slice(0,10))} ${u.fin.slice(11)}`;
+      return `<div class="bar ${u.a.pendiente?'pe':'ok'}" style="left:${L}px;width:${w}px" title="${esc(que+(quien?' · '+quien:'')+' · '+hh)}">${w>=44?`<span class="tx">${esc(que+(quien?' · '+quien:''))}${w>=80?`<small>${esc(hh)}</small>`:''}</span>`:''}</div>`;
+    }).join(''):`<div class="fuera" title="${esc(v.estado+(v.nota?' · '+v.nota:''))}">${esc(v.estado)}${v.nota?' · '+esc(v.nota):''}</div>`;
+    return `<div class="fila" data-vid="${esc(v.id)}"><div class="lab"><b>${esc(v.patente)}</b><small>${esc([v.tipo,v.asientos?v.asientos+' pas.':v.capacidad].filter(Boolean).join(' · '))}</small>${op?'':`<small class="fs">${esc(v.estado)}</small>`}</div><div class="pista" style="width:${W}px;background-size:${celda}px 100%">${bars}</div></div>`;
+  }).join('');
+  const xa=ts>=ini0&&ts<fin0?LW+Math.round(minDe(ts)*ppm):null;
+  const res=sem?`<span><b>${aprob}</b> ${plural(aprob,'uso aprobado','usos aprobados')} y <b>${pend}</b> ${plural(pend,'pendiente','pendientes')} en la semana</span>`
+    :`<span><b>${libresDia}</b> de ${V.length} ${plural(V.length,'vehículo libre','vehículos libres')} todo el día</span><span><b>${aprob}</b> ${plural(aprob,'traslado aprobado','traslados aprobados')}</span><span><b>${pend}</b> ${plural(pend,'pendiente','pendientes')}</span>`;
+  c.innerHTML=barra+`<div class="card">
+      <div class="ag-cab"><h2>${esc(titulo)}</h2><div class="leyenda"><span><i class="l-ok"></i>Aprobado / ocupado</span><span><i class="l-pe"></i>Pendiente de aprobación</span><span><i class="l-fs"></i>Fuera de servicio</span><span><i class="l-li"></i>Libre</span></div></div>
+      <div class="scroll"><div class="grid" style="--lw:${LW}px;width:${LW+W}px">
+        <div class="fila cabh"><div class="lab">Vehículo</div><div class="pista" style="width:${W}px">${cab}</div></div>
+        ${filas}
+        ${xa!=null?`<div class="ahora" style="left:${xa}px"></div>`:''}
+      </div></div>
+    </div>
+    <div class="resumen">${res}</div>
+    <p class="muted sm" style="margin:8px 2px 0">Haz clic en un espacio libre de la agenda para pedir ese vehículo a esa hora.</p>`;
+  // Al abrir un día se muestra desde la hora actual (hoy) o desde las 7:00; al actualizarse sola, queda donde estaba
+  const S2=$('.scroll',c);
+  if(sl!=null)S2.scrollLeft=sl;
+  else if(!sem)S2.scrollLeft=Math.max(0,(xa!=null&&U.fecha===hoy?xa-LW-2*celda:7*celda));
+  c.dataset.ppm=ppm;c.dataset.d0=d0;c.dataset.sem=sem?'1':'';c.dataset.clave=clave;
+}
+function clicDisp(e,c){
+  const t=e.target;
+  const md=t.closest('[data-modo]');if(md){U.modo=md.dataset.modo;return render();}
+  const mv=t.closest('[data-mover]');if(mv){U.fecha=addDays(U.fecha,(+mv.dataset.mover)*(U.modo==='semana'?7:1));return render();}
+  if(t.closest('[data-hoy]')){U.fecha=HOY();return render();}
+  if(t.closest('[data-reintentar]')){c.innerHTML='<div class="card vacio">Cargando agenda…</div>';return cargar().then(render);}
+  if(t.closest('[data-nuevo]')){FORM=FORM||nuevoForm();if(!FORM.inicio&&U.fecha>=HOY())FORM.inicio=FORM.fin=U.fecha;return;}
+  if(t.closest('.bar'))return toast('Ese horario ya está ocupado o pedido. Elige un espacio libre.',true);
+  if(t.closest('.fuera'))return toast('Ese vehículo no está disponible por ahora.',true);
+  const pista=t.closest('.pista'),fila=t.closest('.fila[data-vid]');
+  if(!pista||!fila)return;
+  const ppm=+c.dataset.ppm,d0=c.dataset.d0,sem=!!c.dataset.sem;
+  const m=Math.max(0,(e.clientX-pista.getBoundingClientRect().left)/ppm),f=addDays(d0,Math.floor(m/1440));
+  let h=sem?8:Math.floor((m%1440)/60);
+  const hNow=new Date().getHours(),hoy=HOY();
+  // Un clic en el pasado no sirve; en la hora actual, o en un día de la semana que ya empezó, se propone la próxima hora
+  if(f<hoy||(f===hoy&&!sem&&h<hNow))return toast('Ese horario ya pasó. Elige uno futuro.',true);
+  if(f===hoy&&h<=hNow){if(hNow>=23)return toast('Ya es muy tarde para pedir un traslado hoy. Elige otro día.',true);h=hNow+1;}
+  FORM={...(FORM||nuevoForm()),vehiculoId:fila.dataset.vid,inicio:f,fin:f,horaInicio:pad(h)+':00',horaFin:h>=22?'23:59':pad(h+2)+':00'};
+  location.hash='solicitar';
+}
+
+/* ================= Solicitar traslado ================= */
+function nuevoForm(){
+  const yo=leerLS('traslados_yo')||{};
+  return {inicio:'',horaInicio:'',fin:'',horaFin:'',salida:'',destino:'',pasajeros:'1',motivo:'',unidad:yo.unidad||'',unidadOtra:'',nombre:yo.nombre||'',correo:yo.correo||'',telefono:yo.telefono||'',vehiculoId:''};
+}
+const unidadDe=f=>f.unidad==='__otra'?String(f.unidadOtra||'').trim():f.unidad;
+function horarioError(f){
+  if(!f.inicio||!f.horaInicio||!f.fin||!f.horaFin)return 'falta';
+  const ini=f.inicio+'T'+f.horaInicio,fin=f.fin+'T'+f.horaFin;
+  if(fin<=ini)return 'El regreso debe ser después de la salida.';
+  if(ini<ahoraTs())return 'Esa hora de salida ya pasó: elige una fecha y hora futuras.';
+  if(f.fin>addDays(f.inicio,31))return 'Un traslado puede durar hasta 31 días.';
+  return '';
+}
+function estadoVeh(v,f){
+  if(v.estado!=='Operativo')return {ok:false,txt:v.estado+(v.nota?' · '+v.nota:'')};
+  const ini=f.inicio+'T'+f.horaInicio,fin=f.fin+'T'+f.horaFin;
+  const ch=DATA.usos.filter(a=>a.v===v.id).find(a=>usosAg(a,addDays(f.inicio,-1),addDays(f.fin,1)).some(u=>u.ini<fin&&u.fin>ini));
+  if(ch)return {ok:false,txt:ch.pendiente?'Ya lo pidió otra unidad en ese horario':'Ocupado en ese horario'};
+  if(v.asientos&&+f.pasajeros>v.asientos)return {ok:false,txt:`Lleva hasta ${v.asientos} pasajeros`};
+  return {ok:true,txt:'Libre en ese horario'};
+}
+function htmlVehiculos(){
+  const f=FORM;
+  if(!DATA)return '<p class="muted">Cargando vehículos…</p>';
+  const he=horarioError(f);
+  if(he==='falta')return '<p class="muted">Indica la fecha y hora de salida y de regreso para ver los vehículos disponibles.</p>';
+  if(he)return `<p class="err" style="margin:0">${esc(he)}</p>`;
+  const L=DATA.vehiculos.map(v=>({v,e:estadoVeh(v,f)})).sort((a,b)=>(b.e.ok?1:0)-(a.e.ok?1:0));
+  if(f.vehiculoId&&!L.some(x=>x.v.id===f.vehiculoId&&x.e.ok))f.vehiculoId='';
+  const libres=L.filter(x=>x.e.ok).length;
+  return (libres?'':'<p class="err">No hay vehículos libres en ese horario. Prueba otro horario (mira la pestaña “Disponibilidad”) o llama a la DIMAO.</p>')
+    +`<div class="vehs">${L.map(({v,e})=>`<label class="veh ${e.ok?'libre':'no'}"><input type="radio" name="veh" value="${esc(v.id)}"${e.ok?'':' disabled'}${v.id===f.vehiculoId?' checked':''}><span><b>${esc(v.patente)}</b><small>${esc([v.tipo,v.marca].filter(Boolean).join(' · '))}</small><small>${esc(v.capacidad||'')}</small><span class="est">${esc(e.txt)}</span></span></label>`).join('')}</div>`;
+}
+function vistaSolicitar(c){
+  if(ENVIADO){
+    const x=ENVIADO;
+    c.innerHTML=`<div class="card pad" style="max-width:720px">
+      <h1 class="tit">Solicitud enviada</h1>
+      <div class="ok-box" style="margin:12px 0">Pediste <b>${esc(x.patente)}</b> ${x.inicio===x.fin?`el ${esc(fLarga(x.inicio))}, de ${esc(x.horaInicio)} a ${esc(x.horaFin)}`:`desde el ${esc(fLarga(x.inicio))} a las ${esc(x.horaInicio)} hasta el ${esc(fLarga(x.fin))} a las ${esc(x.horaFin)}`}, a ${esc(x.destino)}.</div>
+      <p>Queda <b>pendiente</b> hasta que la DIMAO la apruebe y asigne conductor. Te avisaremos a <b>${esc(x.correo)}</b>; también puedes ver su estado en “Mis solicitudes”.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn prim" href="#mis" data-vermis>Ver mis solicitudes</a><button class="btn" data-otro>Pedir otro traslado</button></div>
+    </div>`;
+    return;
+  }
+  FORM=FORM||nuevoForm();
+  const f=FORM,hoy=HOY(),unis=(DATA&&DATA.unidades)||[];
+  const otra=f.unidad==='__otra'||(f.unidad&&unis.length&&!unis.includes(f.unidad));
+  if(otra&&f.unidad!=='__otra'){f.unidadOtra=f.unidad;f.unidad='__otra';}
+  c.innerHTML=`<h1 class="tit">Solicitar traslado</h1>
+    <p class="muted" style="margin-bottom:14px">La solicitud quedará <b>pendiente</b> hasta que la DIMAO la apruebe y asigne conductor. Los campos con <span style="color:var(--rojo)">*</span> son obligatorios.</p>
+    <div class="err" hidden data-err></div>
+    <form class="card" novalidate autocomplete="on">
+      <div class="sec"><h2><span class="num">1</span>¿Cuándo?</h2>
+        <div class="g2">
+          <div class="campo"><label for="t_ini">Fecha de salida <i>*</i></label><input class="in" type="date" id="t_ini" name="inicio" min="${hoy}" value="${esc(f.inicio)}" required></div>
+          <div class="campo"><label for="t_hi">Hora de salida <i>*</i></label><input class="in" type="time" id="t_hi" name="horaInicio" value="${esc(f.horaInicio)}" required></div>
+          <div class="campo"><label for="t_fin">Fecha de regreso <i>*</i></label><input class="in" type="date" id="t_fin" name="fin" min="${esc(f.inicio||hoy)}" value="${esc(f.fin)}" required></div>
+          <div class="campo"><label for="t_hf">Hora de regreso <i>*</i></label><input class="in" type="time" id="t_hf" name="horaFin" value="${esc(f.horaFin)}" required></div>
+        </div>
+      </div>
+      <div class="sec"><h2><span class="num">2</span>Datos del traslado</h2>
+        <div class="g2">
+          <div class="campo"><label for="t_sal">Origen</label><input class="in" id="t_sal" name="salida" maxlength="120" placeholder="Ej: Edificio Consistorial" value="${esc(f.salida)}"></div>
+          <div class="campo"><label for="t_des">Destino <i>*</i></label><input class="in" id="t_des" name="destino" maxlength="120" placeholder="Ej: CESFAM Norte" value="${esc(f.destino)}" required></div>
+        </div>
+        <div class="g-pas">
+          <div class="campo"><label for="t_pas">Pasajeros <i>*</i></label><input class="in" type="number" id="t_pas" name="pasajeros" min="1" max="200" inputmode="numeric" value="${esc(f.pasajeros)}" required></div>
+          <div class="campo"><label for="t_mot">Motivo <i>*</i></label><input class="in" id="t_mot" name="motivo" maxlength="500" placeholder="Ej: Operativo de fiscalización" value="${esc(f.motivo)}" required></div>
+        </div>
+      </div>
+      <div class="sec"><h2><span class="num">3</span>Solicitante</h2>
+        <div class="g2">
+          <div class="campo"><label for="t_uni">Unidad <i>*</i></label><select class="in" id="t_uni" name="unidad" required><option value="">Seleccione…</option>${unis.map(u=>`<option${u===f.unidad?' selected':''}>${esc(u)}</option>`).join('')}<option value="__otra"${f.unidad==='__otra'?' selected':''}>Otra…</option></select>
+            <input class="in" id="t_uo" name="unidadOtra" maxlength="80" placeholder="Escribe tu unidad" value="${esc(f.unidadOtra)}" style="margin-top:8px"${f.unidad==='__otra'?'':' hidden'}></div>
+          <div class="campo"><label for="t_nom">Nombre <i>*</i></label><input class="in" id="t_nom" name="nombre" maxlength="80" autocomplete="name" value="${esc(f.nombre)}" required></div>
+          <div class="campo"><label for="t_cor">Correo <i>*</i></label><input class="in" type="email" id="t_cor" name="correo" maxlength="120" autocomplete="email" placeholder="nombre@municipio.cl" value="${esc(f.correo)}" required><div class="ayuda">Ahí te llega la respuesta de la DIMAO.</div></div>
+          <div class="campo"><label for="t_tel">Teléfono / anexo</label><input class="in" type="tel" id="t_tel" name="telefono" maxlength="40" autocomplete="tel" value="${esc(f.telefono)}"></div>
+        </div>
+      </div>
+      <div class="sec"><h2><span class="num">4</span>Elija un vehículo</h2><div data-vehs>${htmlVehiculos()}</div></div>
+      <div class="pie"><button class="btn prim" type="submit" data-enviar>Enviar solicitud</button><span class="muted sm">Recibirás un comprobante en tu correo.</span></div>
+    </form>`;
+}
+function inputSolicitar(e){
+  const t=e.target,F=t.form;if(!F||!FORM)return;
+  if(t.name==='veh'){FORM.vehiculoId=t.value;return;}
+  if(!(t.name in FORM))return;
+  FORM[t.name]=t.value;
+  if(t.name==='inicio'&&t.value){
+    const E=F.elements;E.fin.min=t.value;
+    if(!E.fin.value||E.fin.value<t.value){E.fin.value=t.value;FORM.fin=t.value;}
+  }
+  if(t.name==='unidad'){const o=$('#t_uo');o.hidden=t.value!=='__otra';if(!o.hidden)o.focus();}
+  if(['inicio','horaInicio','fin','horaFin','pasajeros'].includes(t.name)){const box=$('[data-vehs]');if(box)box.innerHTML=htmlVehiculos();}
+}
+function errorForm(msg){
+  const E=$('[data-err]');if(!E)return toast(msg,true);
+  E.textContent=msg;E.hidden=false;E.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function enviar(btn){
+  const f=FORM,unidad=unidadDe(f);
+  const he=horarioError(f);
+  const err=he==='falta'?'Indica la fecha y la hora de salida y de regreso.':he
+    ||(!f.destino.trim()?'Escribe el destino.':'')
+    ||(!(+f.pasajeros>=1)?'Indica cuántos pasajeros van.':'')
+    ||(!f.motivo.trim()?'Escribe el motivo del traslado.':'')
+    ||(!unidad?'Elige tu unidad.':'')
+    ||(!f.nombre.trim()?'Escribe tu nombre.':'')
+    ||(!correoOk(f.correo)?'Escribe un correo válido: ahí te avisaremos si se aprueba.':'')
+    ||(!f.vehiculoId?'Elige un vehículo libre (paso 4).':'');
+  if(err)return errorForm(err);
+  $('[data-err]').hidden=true;
+  btn.disabled=true;btn.textContent='Enviando…';
+  const r=await api('solicitarTraslado',{traslado:{vehiculoId:f.vehiculoId,inicio:f.inicio,horaInicio:f.horaInicio,fin:f.fin,horaFin:f.horaFin,salida:f.salida.trim(),destino:f.destino.trim(),pasajeros:+f.pasajeros,motivo:f.motivo.trim(),unidad,nombre:f.nombre.trim(),correo:f.correo.trim(),telefono:f.telefono.trim()}});
+  if(!btn.isConnected)return;
+  btn.disabled=false;btn.textContent='Enviar solicitud';
+  if(r.error){
+    if(r.ocupado){await cargar();FORM.vehiculoId='';const box=$('[data-vehs]');if(box)box.innerHTML=htmlVehiculos();}
+    return errorForm(r.error);
+  }
+  const mios=leerLS('traslados_mios')||[];
+  mios.unshift({id:r.id,token:r.token});guardarLS('traslados_mios',mios.slice(0,200));
+  guardarLS('traslados_yo',{unidad,nombre:f.nombre.trim(),correo:f.correo.trim(),telefono:f.telefono.trim()});
+  ENVIADO={...f,unidad,patente:r.patente};FORM=null;MIS.lista=null;MIS.correo=f.correo.trim();
+  window.scrollTo(0,0);render();
+  cargar();
+}
+
+/* ================= Mis solicitudes ================= */
+const ESTADOS={'Pendiente':['Pendiente de aprobación','b-pe'],'Programado':['Aprobada','b-ok'],'Terminado':['Realizada','b-ok'],'No aprobado':['No aprobada','b-no'],'Cancelado':['Cancelada','b-gr']};
+function vistaMis(c){
+  const yo=leerLS('traslados_yo')||{},mios=leerLS('traslados_mios')||[];
+  if(MIS.correo==null)MIS.correo=yo.correo||'';
+  c.innerHTML=`<h1 class="tit">Mis solicitudes</h1>
+    <p class="muted">Escribe el correo con que hiciste tus solicitudes para ver su estado. Las que enviaste desde este equipo también se pueden cancelar aquí.</p>
+    <form class="buscar" data-buscar novalidate><input class="in" type="email" name="correo" placeholder="nombre@municipio.cl" autocomplete="email" value="${esc(MIS.correo)}" aria-label="Correo"><button class="btn prim" type="submit">Buscar</button></form>
+    <div data-lista></div>`;
+  pintarMis();
+  if(MIS.lista==null&&!MIS.buscando&&(MIS.correo||mios.length))buscarMis();
+}
+function pintarMis(){
+  const box=$('[data-lista]');if(!box)return;
+  if(MIS.buscando){box.innerHTML='<div class="card vacio">Buscando…</div>';return;}
+  if(MIS.error){box.innerHTML=`<div class="err">${esc(MIS.error)}</div>`;return;}
+  if(MIS.lista==null){box.innerHTML='';return;}
+  if(!MIS.lista.length){box.innerHTML=`<div class="card vacio">${MIS.correo?'No hay solicitudes con ese correo.':'No hay solicitudes enviadas desde este equipo.'}</div>`;return;}
+  box.innerHTML=`<div class="sols">${MIS.lista.map(x=>{
+    const [et,cl]=ESTADOS[x.estado]||[x.estado,'b-gr'];
+    const cuando=x.inicio===x.fin?`${capital(fLarga(x.inicio))}, de ${x.horaInicio} a ${x.horaFin}`:`${capital(fCorta(x.inicio))} ${x.horaInicio} al ${fCorta(x.fin)} ${x.horaFin}`;
+    return `<div class="card sol"><div class="cab"><b>${esc(cuando)}</b><span class="badge ${cl}">${esc(et)}</span></div>
+      <p>${esc([x.salida,x.destino].filter(Boolean).join(' → '))}</p>
+      <small>Vehículo: ${esc(x.patente||'?')}${x.tipo?' ('+esc(x.tipo)+')':''} · ${esc(x.pasajeros)} ${plural(+x.pasajeros,'pasajero','pasajeros')} · ${esc(x.unidad)} · ${esc(x.nombre)}</small>
+      <small>Motivo: ${esc(x.motivo)}</small>
+      ${x.conductor?`<small>Conductor: <b>${esc(x.conductor)}</b></small>`:''}
+      ${x.respuesta?`<div class="msj">${x.estado==='No aprobado'?'Por qué no se aprobó':'Mensaje de la DIMAO'}: ${esc(x.respuesta)}</div>`:''}
+      ${x.cancelable?`<div class="acc"><button class="btn peq rojo" data-cancelar="${esc(x.id)}">Cancelar solicitud</button></div>`:''}</div>`;
+  }).join('')}</div>`;
+}
+async function buscarMis(){
+  MIS.buscando=true;MIS.error='';pintarMis();
+  const r=await api('misTraslados',{correo:MIS.correo,propios:leerLS('traslados_mios')||[]});
+  MIS.buscando=false;
+  if(r.error){MIS.error=r.error;MIS.lista=null;}else MIS.lista=r.lista||[];
+  pintarMis();
+}
+async function cancelar(btn){
+  // Sin ventanas de confirmación: el segundo toque confirma
+  if(btn.dataset.seguro!=='1'){btn.dataset.seguro='1';btn.classList.add('seguro');btn.textContent='¿Cancelarla? Toca otra vez';return;}
+  const id=btn.dataset.cancelar,p=(leerLS('traslados_mios')||[]).find(x=>x.id===id);
+  if(!p)return toast('Solo se puede cancelar desde el equipo donde se envió. Llama a la DIMAO.',true);
+  btn.disabled=true;btn.textContent='Cancelando…';
+  const r=await api('cancelarTraslado',{id,token:p.token});
+  if(r.error){btn.disabled=false;btn.textContent='Cancelar solicitud';btn.dataset.seguro='';btn.classList.remove('seguro');return toast(r.error,true);}
+  toast('Solicitud cancelada. La DIMAO recibe el aviso.');
+  buscarMis();cargar();
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click',e=>{
+  const v=vista(),c=$('#app');
+  if(v==='disponibilidad')return clicDisp(e,c);
+  if(v==='solicitar'){
+    if(e.target.closest('[data-otro]')){ENVIADO=null;return render();}
+    if(e.target.closest('[data-vermis]')){ENVIADO=null;return;}
+    return;
+  }
+  if(v==='mis'){const b=e.target.closest('[data-cancelar]');if(b)cancelar(b);}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.matches('[data-buscar]')){
+    const cor=e.target.elements.correo.value.trim();
+    if(cor&&!correoOk(cor))return toast('Escribe un correo válido',true);
+    MIS.correo=cor;return buscarMis();
+  }
+  const b=$('[data-enviar]');if(b&&!b.disabled)enviar(b);
+});
+document.addEventListener('input',e=>{if(vista()==='solicitar')inputSolicitar(e);});
+document.addEventListener('change',e=>{
+  const v=vista();
+  if(v==='solicitar')return inputSolicitar(e);
+  if(v==='disponibilidad'){
+    if(e.target.matches('[data-fecha]')&&e.target.value){U.fecha=e.target.value;render();}
+    else if(e.target.matches('[data-tipo]')){U.tipo=e.target.value;render();}
+  }
+});
+window.addEventListener('hashchange',()=>{if(vista()!=='solicitar')ENVIADO=null;render();window.scrollTo(0,0);});
+let _rs;window.addEventListener('resize',()=>{clearTimeout(_rs);_rs=setTimeout(()=>{if(vista()==='disponibilidad')render();},200);});
+// La agenda se actualiza sola cada 2 minutos mientras la página está a la vista
+setInterval(async()=>{
+  if(document.hidden)return;
+  if(await cargar()){
+    const v=vista();
+    if(v==='disponibilidad')render();
+    else if(v==='solicitar'&&FORM){const box=$('[data-vehs]');if(box)box.innerHTML=htmlVehiculos();}
+  }
+},120000);
+render();
+cargar().then(render);
+</script>
+</body>
+</html>

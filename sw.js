@@ -16,6 +16,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  // La página de traslados (carpeta traslados/) es otra aplicación: no pasa por aquí
+  if (u.pathname.includes('/traslados/')) return;
   // Primero internet, preguntando siempre si hay una versión nueva (sin usar copias viejas del navegador);
   // sin conexión, lo guardado
   e.respondWith(
