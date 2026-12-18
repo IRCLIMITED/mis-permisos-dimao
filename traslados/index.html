@@ -11,7 +11,9 @@
 :root{
   --bg:#f2f5f3;--panel:#fff;--ink:#16201c;--muted:#56635e;--line:#d8e1dc;--line2:#edf1ef;
   --brand:#0f5a4a;--brand2:#0b4a3d;--brand-soft:#e2f1ec;--ok:#16805f;
-  --rojo:#b42318;--rojo-soft:#fdecea;--ambar:#8a5200;--ambar-soft:#fdf2d9;--r:12px
+  --rojo:#b42318;--rojo-soft:#fdecea;--ambar:#8a5200;--ambar-soft:#fdf2d9;--r:12px;
+  /* usa todo el ancho de la pantalla; solo en pantallas enormes deja un margen */
+  --ancho:2000px;--px:clamp(14px,2.2vw,40px)
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -19,18 +21,18 @@ html,body{margin:0}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,p{margin:0}
-.top{background:var(--brand);color:#fff;padding:14px 16px 0;padding-top:calc(14px + env(safe-area-inset-top))}
-.marca{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto}
+.top{background:var(--brand);color:#fff;padding:14px var(--px) 0;padding-top:calc(14px + env(safe-area-inset-top))}
+.marca{display:flex;align-items:center;gap:12px;max-width:var(--ancho);margin:0 auto}
 .marca .ico{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
 .marca .ico svg{width:24px;height:24px}
 .marca b{display:block;font-size:19px;line-height:1.2}
 .marca small{display:block;font-size:12.5px;opacity:.85}
-.tabs{display:flex;gap:2px;max-width:1120px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:2px;max-width:var(--ancho);margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{color:#dcefe8;font-weight:650;padding:11px 15px;border-radius:10px 10px 0 0;text-decoration:none;white-space:nowrap}
 .tabs a.act{background:var(--bg);color:var(--brand)}
 .tabs a .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#f3cf8a;color:#5c3800;font-size:12px;text-align:center}
-main{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+main{max-width:var(--ancho);margin:0 auto;padding:18px var(--px) 60px}
 .tit{font-size:21px;margin-bottom:4px}
 .muted{color:var(--muted)}
 .sm{font-size:13px}
@@ -94,8 +96,7 @@ main{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
 .sec:last-child{border-bottom:0}
 .sec h2{font-size:16.5px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
-.g-pas{display:grid;grid-template-columns:130px 1fr;gap:12px 16px;margin-top:12px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px}
 .campo label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}
 .campo label i{color:var(--rojo);font-style:normal}
 .in{display:block;width:100%;min-height:44px;padding:9px 11px;border:1px solid #c7d3cd;border-radius:9px;background:#fff}
@@ -112,11 +113,18 @@ input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;
 .veh.no{cursor:not-allowed;background:#f6f8f7;opacity:.75}
 .veh.no .est{color:var(--rojo)}
 .veh:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px #b5ddd0}
+.subir{display:flex;align-items:center;gap:14px;border:2px dashed #b9c8c1;border-radius:12px;padding:18px;cursor:pointer;background:#fafcfb}
+.subir:hover,.subir.sobre{border-color:var(--brand);background:var(--brand-soft)}
+.subir svg,.doc-ok svg{width:30px;height:30px;flex:none;color:var(--brand)}
+.subir b{display:block;color:var(--brand)}
+.subir small,.doc-ok small{display:block;color:var(--muted);font-size:12.5px}
+.doc-ok{display:flex;align-items:center;gap:14px;border:1.5px solid #bfe0d6;border-radius:12px;padding:14px 16px;background:var(--brand-soft)}
+.doc-ok span{flex:1;min-width:0;overflow-wrap:anywhere}
 .pie{padding:16px 20px;background:#fafcfb;border-top:1px solid var(--line2);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:0 0 var(--r) var(--r)}
 /* mis solicitudes */
 .buscar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .buscar .in{flex:1;min-width:220px;max-width:420px}
-.sols{display:grid;gap:10px}
+.sols{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr));align-items:start}
 .sol{padding:14px 16px}
 .sol .cab{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .sol .cab b{font-size:15.5px}
@@ -131,10 +139,8 @@ input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;
 .b-gr{background:#eceff0;color:#56635e}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16201c;color:#fff;padding:11px 18px;border-radius:10px;font-weight:550;max-width:min(92vw,520px);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #toast.mal{background:var(--rojo)}
-footer{max-width:1120px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px}
+footer{max-width:var(--ancho);margin:0 auto;padding:0 var(--px) 30px;color:var(--muted);font-size:12.5px}
 @media (max-width:640px){
-  .g2{grid-template-columns:1fr}
-  .g-pas{grid-template-columns:1fr}
   .sec{padding:16px}
   .barra-h .prim{width:100%}
   .marca b{font-size:17px}
@@ -198,8 +204,8 @@ function usosAg(a,d0,d1){
 let DATA=null,ERROR='',FORM=null,ENVIADO=null,MIS={correo:null,lista:null,buscando:false,error:''};
 const U={modo:'dia',fecha:HOY(),tipo:''};
 
-async function api(accion,datos={}){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+async function api(accion,datos={},espera=60000){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),espera);
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion,...datos}),signal:ctl.signal});
     return await r.json();
@@ -243,8 +249,9 @@ function vistaDisp(c){
     </div>`;
   if(!DATA.vehiculos.length){c.innerHTML=barra+'<div class="card vacio">Por ahora no hay vehículos disponibles para pedir. Consulta a la DIMAO.</div>';return;}
   const vieja=$('.scroll',c),clave=d0+U.modo,sl=vieja&&c.dataset.clave===clave?vieja.scrollLeft:null;
-  const cw=Math.min((c.clientWidth||932)-32,1088)-2,LW=cw<600?104:170;
-  const celda=sem?Math.max(92,Math.floor((cw-LW-2)/7)):Math.max(44,Math.floor((cw-LW-2)/15));
+  const cs=getComputedStyle(c),cw=(c.clientWidth||932)-parseFloat(cs.paddingLeft||16)-parseFloat(cs.paddingRight||16)-2,LW=cw<600?104:cw>1400?200:170;
+  // Día: las 24 horas caben si la pantalla es ancha (si no, mínimo 44 px por hora y se desliza); semana: los 7 días
+  const celda=sem?Math.max(92,Math.floor((cw-LW-2)/7)):Math.max(44,Math.floor((cw-LW-2)/24));
   const ppm=sem?celda/1440:celda/60,W=Math.round(tot*ppm);
   const minDe=t=>diffDays(d0,t.slice(0,10))*1440+(+t.slice(11,13))*60+(+t.slice(14,16));
   let cab='';
@@ -344,7 +351,7 @@ function vistaSolicitar(c){
     const x=ENVIADO;
     c.innerHTML=`<div class="card pad" style="max-width:720px">
       <h1 class="tit">Solicitud enviada</h1>
-      <div class="ok-box" style="margin:12px 0">Pediste <b>${esc(x.patente)}</b> ${x.inicio===x.fin?`el ${esc(fLarga(x.inicio))}, de ${esc(x.horaInicio)} a ${esc(x.horaFin)}`:`desde el ${esc(fLarga(x.inicio))} a las ${esc(x.horaInicio)} hasta el ${esc(fLarga(x.fin))} a las ${esc(x.horaFin)}`}, a ${esc(x.destino)}.</div>
+      <div class="ok-box" style="margin:12px 0">Pediste <b>${esc(x.patente)}</b> ${x.inicio===x.fin?`el ${esc(fLarga(x.inicio))}, de ${esc(x.horaInicio)} a ${esc(x.horaFin)}`:`desde el ${esc(fLarga(x.inicio))} a las ${esc(x.horaInicio)} hasta el ${esc(fLarga(x.fin))} a las ${esc(x.horaFin)}`}, a ${esc(x.destino)}, con el documento “${esc(x.doc?x.doc.name:'')}”.</div>
       <p>Queda <b>pendiente</b> hasta que la DIMAO la apruebe y asigne conductor. Te avisaremos a <b>${esc(x.correo)}</b>; también puedes ver su estado en “Mis solicitudes”.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn prim" href="#mis" data-vermis>Ver mis solicitudes</a><button class="btn" data-otro>Pedir otro traslado</button></div>
     </div>`;
@@ -359,7 +366,7 @@ function vistaSolicitar(c){
     <div class="err" hidden data-err></div>
     <form class="card" novalidate autocomplete="on">
       <div class="sec"><h2><span class="num">1</span>¿Cuándo?</h2>
-        <div class="g2">
+        <div class="g4">
           <div class="campo"><label for="t_ini">Fecha de salida <i>*</i></label><input class="in" type="date" id="t_ini" name="inicio" min="${hoy}" value="${esc(f.inicio)}" required></div>
           <div class="campo"><label for="t_hi">Hora de salida <i>*</i></label><input class="in" type="time" id="t_hi" name="horaInicio" value="${esc(f.horaInicio)}" required></div>
           <div class="campo"><label for="t_fin">Fecha de regreso <i>*</i></label><input class="in" type="date" id="t_fin" name="fin" min="${esc(f.inicio||hoy)}" value="${esc(f.fin)}" required></div>
@@ -367,17 +374,15 @@ function vistaSolicitar(c){
         </div>
       </div>
       <div class="sec"><h2><span class="num">2</span>Datos del traslado</h2>
-        <div class="g2">
+        <div class="g4">
           <div class="campo"><label for="t_sal">Origen</label><input class="in" id="t_sal" name="salida" maxlength="120" placeholder="Ej: Edificio Consistorial" value="${esc(f.salida)}"></div>
           <div class="campo"><label for="t_des">Destino <i>*</i></label><input class="in" id="t_des" name="destino" maxlength="120" placeholder="Ej: CESFAM Norte" value="${esc(f.destino)}" required></div>
-        </div>
-        <div class="g-pas">
           <div class="campo"><label for="t_pas">Pasajeros <i>*</i></label><input class="in" type="number" id="t_pas" name="pasajeros" min="1" max="200" inputmode="numeric" value="${esc(f.pasajeros)}" required></div>
           <div class="campo"><label for="t_mot">Motivo <i>*</i></label><input class="in" id="t_mot" name="motivo" maxlength="500" placeholder="Ej: Operativo de fiscalización" value="${esc(f.motivo)}" required></div>
         </div>
       </div>
       <div class="sec"><h2><span class="num">3</span>Solicitante</h2>
-        <div class="g2">
+        <div class="g4">
           <div class="campo"><label for="t_uni">Unidad <i>*</i></label><select class="in" id="t_uni" name="unidad" required><option value="">Seleccione…</option>${unis.map(u=>`<option${u===f.unidad?' selected':''}>${esc(u)}</option>`).join('')}<option value="__otra"${f.unidad==='__otra'?' selected':''}>Otra…</option></select>
             <input class="in" id="t_uo" name="unidadOtra" maxlength="80" placeholder="Escribe tu unidad" value="${esc(f.unidadOtra)}" style="margin-top:8px"${f.unidad==='__otra'?'':' hidden'}></div>
           <div class="campo"><label for="t_nom">Nombre <i>*</i></label><input class="in" id="t_nom" name="nombre" maxlength="80" autocomplete="name" value="${esc(f.nombre)}" required></div>
@@ -386,12 +391,36 @@ function vistaSolicitar(c){
         </div>
       </div>
       <div class="sec"><h2><span class="num">4</span>Elija un vehículo</h2><div data-vehs>${htmlVehiculos()}</div></div>
+      <div class="sec"><h2><span class="num">5</span>Documento de solicitud&nbsp;<i style="color:var(--rojo);font-style:normal">*</i></h2>
+        <p class="muted sm" style="margin:-4px 0 10px">El memorándum u oficio firmado que respalda el traslado: PDF, foto o Word, hasta 10 MB.</p>
+        <div data-doc>${htmlDoc()}</div></div>
       <div class="pie"><button class="btn prim" type="submit" data-enviar>Enviar solicitud</button><span class="muted sm">Recibirás un comprobante en tu correo.</span></div>
     </form>`;
 }
+const DOC_EXT=/\.(pdf|jpe?g|png|webp|heic|heif|docx?)$/i,DOC_MAX=10e6;
+const ICO_DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const ICO_SUBIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+const tam=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+function htmlDoc(){
+  const d=FORM&&FORM.doc;
+  if(d)return `<div class="doc-ok">${ICO_DOC}<span><b>${esc(d.name)}</b><small>${tam(d.size)} · se envía junto con la solicitud</small></span><button type="button" class="btn peq" data-quitardoc>Cambiar</button></div>`;
+  return `<label class="subir" data-zona>${ICO_SUBIR}<span><b>Elegir el documento</b><small>Toca para buscarlo o sacarle una foto; en el computador también puedes arrastrarlo aquí.</small></span>
+    <input type="file" name="doc" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,application/pdf,image/*,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>`;
+}
+function ponerDoc(file){
+  if(!file||!FORM)return;
+  if(!DOC_EXT.test(file.name))return toast('El documento debe ser PDF, foto (JPG o PNG) o Word.',true);
+  if(file.size>DOC_MAX)return toast(`El documento pesa ${tam(file.size)}: el máximo es 10 MB. Súbelo como PDF o como una foto más liviana.`,true);
+  if(!file.size)return toast('Ese archivo está vacío.',true);
+  FORM.doc=file;
+  const box=$('[data-doc]');if(box)box.innerHTML=htmlDoc();
+  const E=$('[data-err]');if(E&&/documento/i.test(E.textContent))E.hidden=true;
+}
+const leerBase64=f=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>mal(r.error);r.readAsDataURL(f);});
 function inputSolicitar(e){
   const t=e.target,F=t.form;if(!F||!FORM)return;
   if(t.name==='veh'){FORM.vehiculoId=t.value;return;}
+  if(t.name==='doc'){if(e.type==='change'){const f=t.files&&t.files[0];t.value='';ponerDoc(f);}return;}
   if(!(t.name in FORM))return;
   FORM[t.name]=t.value;
   if(t.name==='inicio'&&t.value){
@@ -415,11 +444,16 @@ async function enviar(btn){
     ||(!unidad?'Elige tu unidad.':'')
     ||(!f.nombre.trim()?'Escribe tu nombre.':'')
     ||(!correoOk(f.correo)?'Escribe un correo válido: ahí te avisaremos si se aprueba.':'')
-    ||(!f.vehiculoId?'Elige un vehículo libre (paso 4).':'');
+    ||(!f.vehiculoId?'Elige un vehículo libre (paso 4).':'')
+    ||(!f.doc?'Sube el documento de solicitud (paso 5).':'');
   if(err)return errorForm(err);
   $('[data-err]').hidden=true;
   btn.disabled=true;btn.textContent='Enviando…';
-  const r=await api('solicitarTraslado',{traslado:{vehiculoId:f.vehiculoId,inicio:f.inicio,horaInicio:f.horaInicio,fin:f.fin,horaFin:f.horaFin,salida:f.salida.trim(),destino:f.destino.trim(),pasajeros:+f.pasajeros,motivo:f.motivo.trim(),unidad,nombre:f.nombre.trim(),correo:f.correo.trim(),telefono:f.telefono.trim()}});
+  let datos;
+  try{datos=await leerBase64(f.doc);}catch(e){btn.disabled=false;btn.textContent='Enviar solicitud';FORM.doc=null;const box=$('[data-doc]');if(box)box.innerHTML=htmlDoc();return errorForm('No se pudo leer el documento. Elígelo de nuevo.');}
+  if(f.doc.size>1e6)btn.textContent='Enviando el documento…';
+  const r=await api('solicitarTraslado',{traslado:{vehiculoId:f.vehiculoId,inicio:f.inicio,horaInicio:f.horaInicio,fin:f.fin,horaFin:f.horaFin,salida:f.salida.trim(),destino:f.destino.trim(),pasajeros:+f.pasajeros,motivo:f.motivo.trim(),unidad,nombre:f.nombre.trim(),correo:f.correo.trim(),telefono:f.telefono.trim(),
+    documento:{nombre:f.doc.name,tipo:f.doc.type||'',datos}}},240000);
   if(!btn.isConnected)return;
   btn.disabled=false;btn.textContent='Enviar solicitud';
   if(r.error){
@@ -459,6 +493,7 @@ function pintarMis(){
       <p>${esc([x.salida,x.destino].filter(Boolean).join(' → '))}</p>
       <small>Vehículo: ${esc(x.patente||'?')}${x.tipo?' ('+esc(x.tipo)+')':''} · ${esc(x.pasajeros)} ${plural(+x.pasajeros,'pasajero','pasajeros')} · ${esc(x.unidad)} · ${esc(x.nombre)}</small>
       <small>Motivo: ${esc(x.motivo)}</small>
+      ${x.documento?`<small>Documento enviado: ${esc(x.documento)}</small>`:''}
       ${x.conductor?`<small>Conductor: <b>${esc(x.conductor)}</b></small>`:''}
       ${x.respuesta?`<div class="msj">${x.estado==='No aprobado'?'Por qué no se aprobó':'Mensaje de la DIMAO'}: ${esc(x.respuesta)}</div>`:''}
       ${x.cancelable?`<div class="acc"><button class="btn peq rojo" data-cancelar="${esc(x.id)}">Cancelar solicitud</button></div>`:''}</div>`;
@@ -488,6 +523,7 @@ document.addEventListener('click',e=>{
   const v=vista(),c=$('#app');
   if(v==='disponibilidad')return clicDisp(e,c);
   if(v==='solicitar'){
+    if(e.target.closest('[data-quitardoc]')){FORM.doc=null;const box=$('[data-doc]');if(box){box.innerHTML=htmlDoc();$('input[name=doc]',box).click();}return;}
     if(e.target.closest('[data-otro]')){ENVIADO=null;return render();}
     if(e.target.closest('[data-vermis]')){ENVIADO=null;return;}
     return;
@@ -504,6 +540,9 @@ document.addEventListener('submit',e=>{
   const b=$('[data-enviar]');if(b&&!b.disabled)enviar(b);
 });
 document.addEventListener('input',e=>{if(vista()==='solicitar')inputSolicitar(e);});
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest('[data-zona]');if(z){e.preventDefault();z.classList.add('sobre');}}));
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-zona]');if(z)z.classList.remove('sobre');});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-zona]');if(!z)return;e.preventDefault();z.classList.remove('sobre');ponerDoc(e.dataTransfer.files[0]);});
 document.addEventListener('change',e=>{
   const v=vista();
   if(v==='solicitar')return inputSolicitar(e);
